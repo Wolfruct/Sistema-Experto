@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Draft LoL</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Asistente de Draft</h1>
+
+<h2>Draft actual:</h2>
+<div id="draft"></div>
+
+<h2>Selecciona campeón:</h2>
+<select id="champSelect">
+  {% for champ in champions %}
+    <option value="{{champ}}">{{champ}}</option>
+  {% endfor %}
+</select>
+
+<br><br>
+<button onclick="hacerPick()">Pick</button>
+<button onclick="resetDraft()">Reset</button>
+
+<script>
+async function hacerPick() {
+    const select = document.getElementById("champSelect");
+    const campeon = select.value;
+
+    if (!campeon) return;
+
+    const response = await fetch("/pick", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({campeon})
+    });
+
+    const data = await response.json();
+    actualizarUI(data);
+}
+
+async function resetDraft() {
+    const response = await fetch("/reset");
+    const data = await response.json();
+    actualizarUI(data);
+}
+
+function actualizarUI(data) {
+    // actualizar picks elegidos
+    document.getElementById("draft").innerText = data.draft.join(", ");
+
+    // actualizar sugerencias desde Prolog
+    const select = document.getElementById("champSelect");
+    select.innerHTML = "";
+
+    data.sugerencias.forEach(c => {
+        const option = document.createElement("option");
+        option.value = c;
+        option.text = c;
+        select.appendChild(option);
+    });
+}
+</script>
+
+</body>
+</html>
